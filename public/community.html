@@ -123,6 +123,33 @@
             <canvas id="leaderboardChart"></canvas>
         </div>
 
+        <!-- Community Shared Commuting Section -->
+        <div class="flex-split animate" style="animation-delay: 0.25s; margin-bottom: 3rem;">
+            
+            <!-- Carpool Matchmaker -->
+            <div class="glass" style="padding: 2rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.5rem;">
+                    <h3><i class="fa-solid fa-car-side" style="color:var(--primary)"></i> Local Carpool Matches</h3>
+                </div>
+                <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1rem;">Share a ride, split the emissions. Nearby users heading your way:</p>
+                <div id="carpoolMatchesContainer" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="text-align: center; color: var(--text-muted); padding: 2rem 0;">Loading carpools...</div>
+                </div>
+            </div>
+
+            <!-- Live Transit Schedule -->
+            <div class="glass" style="padding: 2rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.5rem;">
+                    <h3><i class="fa-solid fa-train-subway" style="color:var(--primary)"></i> Live Transit Board</h3>
+                </div>
+                <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1rem;">Nearby public transport arriving soon:</p>
+                <div id="transitBoardContainer" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="text-align: center; color: var(--text-muted); padding: 2rem 0;">Loading transit schedules...</div>
+                </div>
+            </div>
+
+        </div>
+
         <!-- Add Data Section -->
         <h3 class="animate" style="margin-bottom: 1.5rem; text-align:center;">Contribute Survey Data</h3>
 
@@ -202,6 +229,8 @@
             }
             document.getElementById('surveyDate').valueAsDate = new Date();
             fetchLeaderboard();
+            fetchCarpoolMatches(); // Setup matchmaker
+            fetchTransitBoard();   // Setup transit schedule
         });
     </script>
 </body>

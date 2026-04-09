@@ -49,6 +49,32 @@ async function fetchDashboardData() {
                 }
             }
 
+            // Gamification UI Updates
+            const streakCountText = document.getElementById('streakCountText');
+            if (streakCountText) {
+                streakCountText.innerText = `${userData.streakCount || 0} Day Streak`;
+            }
+
+            const badgesContainer = document.getElementById('badgesContainer');
+            if (badgesContainer && userData.badges) {
+                if (userData.badges.length > 0) {
+                    badgesContainer.innerHTML = '';
+                    userData.badges.forEach(badge => {
+                        const bSpan = document.createElement('span');
+                        bSpan.style.background = 'var(--primary)';
+                        bSpan.style.color = '#fff';
+                        bSpan.style.padding = '0.35rem 0.75rem';
+                        bSpan.style.borderRadius = '20px';
+                        bSpan.style.fontSize = '0.8rem';
+                        bSpan.style.fontWeight = '600';
+                        bSpan.innerText = badge;
+                        badgesContainer.appendChild(bSpan);
+                    });
+                } else {
+                    badgesContainer.innerHTML = '<span style="font-size: 0.85rem; color: var(--text-muted);">Log commutes to earn badges...</span>';
+                }
+            }
+
             // Generate eco-fact comparison
             const ecoFactEl = document.getElementById('ecoFact');
             if (ecoFactEl) {

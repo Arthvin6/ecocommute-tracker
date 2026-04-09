@@ -46,14 +46,76 @@ router.post('/', isAuthenticated, (req, res) => {
             if (err) return res.status(500).json({ error: 'Database error.' });
             
             const newCommuteId = this.lastID;
-            // Update user's eco_points
-            db.run('UPDATE Users SET eco_points = MAX(0, eco_points + ?) WHERE id = ?', [pointsToAdd, req.session.userId], (err2) => {
-                if (err2) console.error("Failed to add points", err2);
-                res.status(201).json({ message: 'Commute successfully logged.', id: newCommuteId, co2_emission, points_earned: pointsToAdd });
+            
+            // Check previous commutes to calculate streak
+            db.get(`SELECT date FROM Commutes WHERE user_id = ? AND id != ? ORDER BY date DESC LIMIT 1`, [req.session.userId, newCommuteId], (err, lastCommute) => {
+                let newStreak = 1; // Default if no previous or streak broken
+                
+                if (lastCommute) {
+                    const today = new Date(date).setHours(0,0,0,0);
+                    const lastDate = new Date(lastCommute.date).setHours(0,0,0,0);
+                    const diffDays = Math.round((today - lastDate) / (1000 * 60 * 60 * 24));
+                    
+                    if (diffDays === 1) { // logged yesterday
+                        db.get('SELECT streak_count FROM Users WHERE id = ?', [req.session.userId], (err, row) => {
+                            newStreak = (row ? row.streak_count : 0) + 1;
+                            updateUserStats(req.session.userId, pointsToAdd, newStreak, res, newCommuteId, co2_emission);
+                        });
+                        return;
+                    } else if (diffDays === 0) { // already logged today
+                        db.get('SELECT streak_count FROM Users WHERE id = ?', [req.session.userId], (err, row) => {
+                            newStreak = row ? row.streak_count : 1;
+                            updateUserStats(req.session.userId, pointsToAdd, newStreak, res, newCommuteId, co2_emission);
+                        });
+                        return;
+                    }
+                }
+                updateUserStats(req.session.userId, pointsToAdd, newStreak, res, newCommuteId, co2_emission);
             });
         }
     );
 });
+
+// Helper to update points, streak, and badges
+function updateUserStats(userId, pointsToAdd, newStreak, res, newCommuteId, co2_emission) {
+    db.get('SELECT eco_points, badges FROM Users WHERE id = ?', [userId], (err, user) => {
+        if (err || !user) return res.status(500).json({ error: 'Database error.' });
+        
+        let newPoints = Math.max(0, user.eco_points + pointsToAdd);
+        let badgesArray = [];
+        try { badgesArray = JSON.parse(user.badges || '[]'); } catch(e){}
+        
+        // Gamification milestones
+        let unlockedNewBadge = false;
+        
+        const checkBadge = (name) => {
+            if (!badgesArray.includes(name)) {
+                badgesArray.push(name);
+                unlockedNewBadge = true;
+            }
+        };
+
+        if (newPoints >= 100) checkBadge("Earth Saver 🌍");
+        if (newPoints >= 500) checkBadge("Carbon Zero Pro 🏆");
+        if (newStreak >= 3) checkBadge("3-Day Streak 🔥");
+        if (newStreak >= 7) checkBadge("7-Day Streak 🌟");
+        
+        const updatedBadgesStr = JSON.stringify(badgesArray);
+
+        db.run('UPDATE Users SET eco_points = ?, streak_count = ?, badges = ? WHERE id = ?', 
+               [newPoints, newStreak, updatedBadgesStr, userId], (err2) => {
+            if (err2) console.error("Failed to update stats", err2);
+            res.status(201).json({ 
+                message: 'Commute successfully logged.', 
+                id: newCommuteId, 
+                co2_emission, 
+                points_earned: pointsToAdd,
+                new_streak: newStreak,
+                new_badge: unlockedNewBadge ? badgesArray[badgesArray.length-1] : null
+            });
+        });
+    });
+}
 
 // Delete a commute
 router.delete('/:id', isAuthenticated, (req, res) => {

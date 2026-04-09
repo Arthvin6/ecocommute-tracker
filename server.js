@@ -9,6 +9,8 @@ const analyticsRoutes = require('./routes/analytics');
 const surveyRoutes = require('./routes/survey');
 const aiRoutes = require('./routes/ai');
 const leaderboardRoutes = require('./routes/leaderboard');
+const carpoolRoutes = require('./routes/carpool');
+const transitRoutes = require('./routes/transit');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -42,6 +44,8 @@ app.use('/api/analytics', analyticsRoutes);
 app.use('/api/survey', surveyRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/leaderboard', leaderboardRoutes);
+app.use('/api/carpool', carpoolRoutes);
+app.use('/api/transit', transitRoutes);
 
 // Serve public config (Mapbox token) to the frontend
 app.get('/api/config', (req, res) => {

@@ -47,9 +47,11 @@ router.get('/summary', isAuthenticated, (req, res) => {
         db.get('SELECT monthly_budget, streak_count, badges FROM Users WHERE id = ?', [req.session.userId], (err2, userRow) => {
             let limit = 30.0;
             let streak = 0;
+            let badges = [];
             if (userRow) {
                 limit = userRow.monthly_budget;
                 streak = userRow.streak_count;
+                try { badges = JSON.parse(userRow.badges || '[]'); } catch(e){}
             }
 
             res.json({
@@ -59,7 +61,8 @@ router.get('/summary', isAuthenticated, (req, res) => {
                 co2ByMode,
                 suggestions,
                 budgetLimit: limit,
-                streakCount: streak
+                streakCount: streak,
+                badges: badges
             });
         });
     });

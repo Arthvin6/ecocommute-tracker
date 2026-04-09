@@ -49,9 +49,15 @@ async function callGemini(prompt, retries = 3) {
 router.post('/chat', async (req, res) => {
     try {
         const prompt = req.body.prompt;
+        const weatherContext = req.body.weatherContext || "Unknown";
+        
         if (!prompt) return res.status(400).json({ error: 'Prompt is required' });
 
-        const text = await callGemini(`You are a friendly, helpful Eco Commute Assistant. Answer concisely. User says: ${prompt}`);
+        const systemPrompt = `You are a friendly, helpful Eco Commute Assistant. Answer concisely. 
+The current local weather is: ${weatherContext}. If the user asks about transit, use this weather to inform your recommendation (e.g. if raining, suggest bus/train. If sunny, suggest biking/walking).
+User says: ${prompt}`;
+
+        const text = await callGemini(systemPrompt);
         if (text) {
             res.json({ response: text });
         } else {

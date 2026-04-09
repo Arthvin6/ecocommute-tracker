@@ -28,7 +28,8 @@ function updateNavigation() {
         navLinks.innerHTML = `
             <a href="dashboard.html" class="nav-item" id="nav-dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
             <a href="log-commute.html" class="nav-item" id="nav-map"><i class="fa-solid fa-map-location-dot"></i> Map & Route</a>
-            <a href="community.html" class="nav-item" id="nav-community"><i class="fa-solid fa-database"></i> Data Source</a>
+            <a href="transit.html" class="nav-item" id="nav-transit"><i class="fa-solid fa-train-subway"></i> Transit & Carpool</a>
+            <a href="community.html" class="nav-item" id="nav-community"><i class="fa-solid fa-users"></i> Community</a>
             
             <div class="user-profile-widget">
                 <div class="user-avatar">${currentUser.username.charAt(0).toUpperCase()}</div>
@@ -45,6 +46,7 @@ function updateNavigation() {
         const path = window.location.pathname;
         if (path.includes('dashboard')) document.getElementById('nav-dashboard')?.classList.add('active');
         if (path.includes('log-commute')) document.getElementById('nav-map')?.classList.add('active');
+        if (path.includes('transit')) document.getElementById('nav-transit')?.classList.add('active');
         if (path.includes('community')) document.getElementById('nav-community')?.classList.add('active');
 
     } else {

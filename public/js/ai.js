@@ -36,7 +36,10 @@ async function sendChatMessage() {
         const response = await fetch('/api/ai/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt })
+            body: JSON.stringify({ 
+                prompt,
+                weatherContext: window.currentWeatherContext || "Unknown" 
+            })
         });
         const data = await response.json();
         
@@ -105,7 +108,8 @@ async function generateInsights() {
     content.innerHTML = '<div style="display:flex; gap: 0.5rem; align-items:center;"><i class="fa-solid fa-spinner fa-spin"></i> Analyzing your commutes with Gemini AI...</div>';
 
     try {
-        const response = await fetch('/api/ai/insights');
+        const weatherParam = encodeURIComponent(window.currentWeatherContext || "Unknown");
+        const response = await fetch(`/api/ai/insights?weather=${weatherParam}`);
         const data = await response.json();
         
         if (data.error) {

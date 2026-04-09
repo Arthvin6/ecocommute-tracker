@@ -120,7 +120,15 @@
                             class="fa-solid fa-leaf"></i> Eco-Seedling</span></h2>
                 <p>Track your daily commute impact.</p>
             </div>
+            
             <div style="display:flex; gap:1rem; align-items: center;">
+                <!-- Weather Widget -->
+                <div id="weatherWidget" style="display: flex; align-items: center; gap: 0.5rem; background: rgba(0,0,0,0.03); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; font-weight: 500;">
+                    <i class="fa-solid fa-spinner fa-spin" style="color: var(--text-muted);"></i> <span style="color: var(--text-muted);">Fetching weather...</span>
+                </div>
+
+                <div style="width: 1px; height: 24px; background: var(--border); margin: 0 0.5rem;"></div>
+
                 <button onclick="exportData()" class="btn btn-outline"><i
                         class="fa-solid fa-download"></i> Export CSV</button>
                 <a href="log-commute.html" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Commute</a>
@@ -323,6 +331,7 @@
 
     <script src="js/app.js"></script>
     <script src="js/charts.js"></script>
+    <script src="js/weather.js"></script>
     <!-- Marked.js for markdown parsing -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="js/ai.js"></script>

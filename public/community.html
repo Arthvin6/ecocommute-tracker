@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Leaderboard - Eco Commute Tracker</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .header-box {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .leaderboard-table,
+        .form-box {
+            margin-bottom: 3rem;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th,
+        table td {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        table th {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .top-row {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .top-row td i {
+            margin-right: 0.5rem;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            padding: 2rem;
+            text-align: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: var(--primary);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .flex-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .flex-split {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="index.html" class="logo"><i class="fa-solid fa-leaf"></i> Eco<span>Commute</span></a>
+        <div class="nav-links" id="navLinks">
+            <!-- Populated by JS -->
+        </div>
+    </nav>
+
+    <main>
+        <div class="header-box animate">
+            <h2>🌍 Community Impact Leaderboard</h2>
+            <p>See how your peers are driving change! Below is the aggregated data identifying the most eco-friendly
+                commuters.</p>
+        </div>
+
+        <div class="glass leaderboard-table animate" style="padding: 2rem; animation-delay: 0.1s;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.5rem;">
+                <h3><i class="fa-solid fa-trophy" style="color:#F59E0B"></i> Top Eco-Warriors</h3>
+                <button class="btn btn-outline" onclick="fetchLeaderboard()"><i class="fa-solid fa-arrows-rotate"></i>
+                    Refresh</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table id="leaderboardTable">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Name</th>
+                            <th>Eco Points</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+                        <tr>
+                            <td colspan="5" style="text-align:center;">Loading Community Data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="glass animate" style="padding: 2rem; margin-bottom: 3rem; animation-delay: 0.2s; height: 400px;">
+            <h3 style="text-align:center; margin-bottom: 1rem;">Community Eco Points Comparison</h3>
+            <canvas id="leaderboardChart"></canvas>
+        </div>
+
+        <!-- Add Data Section -->
+        <h3 class="animate" style="margin-bottom: 1.5rem; text-align:center;">Contribute Survey Data</h3>
+
+        <div class="flex-split animate" style="animation-delay: 0.3s; margin-bottom: 3rem;">
+
+            <!-- Manual Form Input -->
+            <div class="glass form-box" style="padding: 2rem;">
+                <h4><i class="fa-solid fa-pen"></i> Add Single Survey Entry</h4>
+                <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1rem;">Like a Google Form entry</p>
+                <form id="surveyForm" onsubmit="submitSurvey(event)">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="surveyName" class="form-control" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="surveyDate" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Transport Mode</label>
+                        <select id="surveyMode" class="form-control" required>
+                            <option value="Walking">Walking</option>
+                            <option value="Bicycle">Bicycle</option>
+                            <option value="Bus">Public Bus</option>
+                            <option value="Metro">Metro / Train</option>
+                            <option value="Motorbike">Motorbike</option>
+                            <option value="Car">Car</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Distance (km)</label>
+                        <input type="number" step="0.1" id="surveyDistance" class="form-control" required
+                            placeholder="e.g. 5.5">
+                    </div>
+                    <!-- Hidden or default fields to satisfy schema -->
+                    <input type="hidden" id="surveySource" value="Survey Location">
+                    <input type="hidden" id="surveyDest" value="Survey Location">
+
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Submit Entry</button>
+                    <div id="surveyMessage"
+                        style="margin-top: 1rem; text-align:center; color: var(--success); font-weight:bold;"></div>
+                </form>
+            </div>
+
+            <!-- CSV Upload Input -->
+            <div class="glass form-box"
+                style="padding: 2rem; display:flex; flex-direction:column; justify-content:center;">
+                <h4 style="margin-bottom: 1rem;"><i class="fa-solid fa-file-csv"></i> Upload Survey CSV</h4>
+                <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;">Upload exported Google Forms
+                    responses (.csv) to batch insert data. Must contain Name, Transport Mode, and Distance columns.</p>
+
+                <form id="uploadForm" onsubmit="uploadCSV(event)">
+                    <input type="file" id="csvFileInput" accept=".csv" style="display:none" onchange="updateFileName()">
+                    <div class="upload-area" id="dropArea" onclick="document.getElementById('csvFileInput').click()">
+                        <i class="fa-solid fa-cloud-arrow-up"
+                            style="font-size:3rem; color:var(--text-muted); margin-bottom:1rem;"></i>
+                        <p id="fileNameDisplay"><strong>Click to select a CSV file</strong><br>or drag and drop here</p>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%; margin-top:1.5rem;" id="uploadBtn"
+                        disabled><i class="fa-solid fa-upload"></i> Upload & Process file</button>
+                    <div id="uploadMessage" style="margin-top: 1rem; text-align:center; font-weight:bold;"></div>
+                </form>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script src="js/app.js"></script>
+    <script src="js/community.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = await checkAuth();
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+            document.getElementById('surveyDate').valueAsDate = new Date();
+            fetchLeaderboard();
+        });
+    </script>
+</body>
+
+</html>

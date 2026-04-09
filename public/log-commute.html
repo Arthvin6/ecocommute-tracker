@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Commute - Eco Commute Tracker</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href='https://api.mapbox.com/mapbox-gl-js/v3.0.0/mapbox-gl.css' rel='stylesheet' />
+    <script src='https://api.mapbox.com/mapbox-gl-js/v3.0.0/mapbox-gl.js'></script>
+    <style>
+        .map-section {
+            margin-bottom: 2rem;
+        }
+
+        #map {
+            height: 400px;
+            width: 100%;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1;
+            /* Keep leaflet under navbar */
+        }
+
+        .instruction-box {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid var(--secondary);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Mapbox override if needed */
+        .mapboxgl-popup-content {
+            background: #1e293b;
+            color: #f8fafc;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        .mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip {
+            border-top-color: #1e293b;
+        }
+
+        .commute-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .commute-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="index.html" class="logo"><i class="fa-solid fa-leaf"></i> Eco<span>Commute</span></a>
+        <div class="nav-links" id="navLinks">
+            <!-- Populated by JS -->
+        </div>
+    </nav>
+
+    <main>
+        <div class="animate">
+            <h2 style="margin-bottom: 1rem;">Log a New Commute</h2>
+
+            <div class="map-section">
+                <div class="instruction-box" id="map-instructions">
+                    <i class="fa-solid fa-map-pin" style="font-size: 1.5rem; color: var(--secondary)"></i>
+                    <p><strong>Step 1:</strong> Click on the map to set your <strong>Starting Point</strong>.</p>
+                </div>
+                <div id="map"></div>
+            </div>
+
+            <div class="glass" style="padding: 2rem; margin-bottom: 4rem;">
+                <form id="commuteForm" onsubmit="submitCommute(event)">
+                    <div class="commute-form">
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" id="date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Mode of Transport</label>
+                            <select id="mode" class="form-control" required>
+                                <option value="Walking">Walking</option>
+                                <option value="Bicycle">Bicycle</option>
+                                <option value="Bus">Public Bus</option>
+                                <option value="Metro">Metro / Train</option>
+                                <option value="Motorbike">Motorbike</option>
+                                <option value="Car">Car</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Starting Point (Coordinates)</label>
+                            <input type="text" id="source" class="form-control" readonly placeholder="Select on map"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label>Destination (Coordinates)</label>
+                            <input type="text" id="destination" class="form-control" readonly
+                                placeholder="Select on map" required>
+                        </div>
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label>Calculated Distance (km)</label>
+                            <input type="number" step="0.01" id="distance" class="form-control" readonly
+                                placeholder="Auto-calculated by map routing" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="margin-top: 1.5rem; width: 100%;"><i
+                            class="fa-solid fa-route"></i> Save Commute & Calculate CO₂</button>
+                    <button type="button" class="btn btn-outline"
+                        style="margin-top: 1rem; width: 100%; border:none; color: var(--danger)"
+                        onclick="resetMap()">Reset Map Selection</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script src="js/map.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = await checkAuth();
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+            // Set today's date
+            document.getElementById('date').valueAsDate = new Date();
+            initMap();
+        });
+    </script>
+</body>
+
+</html>

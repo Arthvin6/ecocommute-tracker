@@ -1,0 +1,16 @@
+{
+  "name": "Eco Commute",
+  "short_name": "EcoCommute",
+  "start_url": "/dashboard.html",
+  "display": "standalone",
+  "background_color": "#FCFAEE",
+  "theme_color": "#386641",
+  "description": "Track your daily commute and reduce your carbon footprint.",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2921/2921822.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
